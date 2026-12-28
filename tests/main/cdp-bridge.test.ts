@@ -282,6 +282,49 @@ describe('CDP bridge', () => {
     expect(s.hooks.restoreUiFocus).toHaveBeenCalledTimes(1)
   })
 
+  it('forwards typing without moving keyboard focus', async () => {
+    const s = setup()
+    for (const [method, params] of [
+      ['Input.insertText', { text: 'hello' }],
+      ['Input.dispatchKeyEvent', { type: 'keyDown', key: 'v', code: 'KeyV', text: 'v' }],
+      [
+        'Input.dispatchKeyEvent',
+        { type: 'keyDown', key: 'a', modifiers: 2, windowsVirtualKeyCode: 65 }
+      ],
+      [
+        'Input.dispatchKeyEvent',
+        { type: 'keyDown', key: 'Control', modifiers: 2, windowsVirtualKeyCode: 17 }
+      ]
+    ] as const) {
+      expect(await s.send(method, params, 'moly-page')).not.toHaveProperty('error')
+      expect(s.debuggerApi.sendCommand).toHaveBeenLastCalledWith(method, params, undefined)
+    }
+    expect(s.hooks.restoreUiFocus).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['Ctrl+V', { key: 'v', code: 'KeyV', windowsVirtualKeyCode: 86, modifiers: 2 }],
+    ['Cmd+V', { key: 'v', code: 'KeyV', windowsVirtualKeyCode: 86, modifiers: 4 }],
+    ['Ctrl+Shift+V', { key: 'V', windowsVirtualKeyCode: 86, modifiers: 10 }],
+    [
+      'Ctrl+V under another name',
+      { key: 'a', code: 'KeyA', windowsVirtualKeyCode: 86, modifiers: 2 }
+    ],
+    ['Ctrl+C', { key: 'c', windowsVirtualKeyCode: 67, modifiers: 2 }],
+    ['Ctrl+Insert', { key: 'Insert', windowsVirtualKeyCode: 45, modifiers: 2 }],
+    ['Shift+Insert', { code: 'Insert', modifiers: 8 }],
+    ['the Paste key', { key: 'Paste', code: 'Paste' }],
+    ['an editing command', { key: 'x', commands: ['paste'] }]
+  ])('refuses %s, which reaches the clipboard', async (_name, keys) => {
+    const s = setup()
+    expect(
+      await s.send('Input.dispatchKeyEvent', { type: 'keyDown', ...keys }, 'moly-page')
+    ).toMatchObject({
+      error: { message: 'Input.dispatchKeyEvent is not available in the Moly preview' }
+    })
+    expect(s.debuggerApi.sendCommand).toHaveBeenCalledTimes(1)
+  })
+
   it('captures page PNG/JPEG through the hook and forwards clips, webp and children', async () => {
     const s = setup()
     expect(await s.send('Page.captureScreenshot', {}, 'moly-page')).toMatchObject({
