@@ -76,6 +76,9 @@ function reachesClipboard(p: Record<string, unknown>): boolean {
   if (names.some((name) => name === 'Paste' || name === 'Copy' || name === 'Cut')) return true
   const codes = [p.windowsVirtualKeyCode, p.nativeVirtualKeyCode].filter((code) => code)
   if (names.includes('Insert') || codes.includes(45)) return true
+  const shift = typeof p.modifiers === 'number' && (p.modifiers & 8) !== 0
+  // Shift+Delete cuts on Windows and Linux.
+  if (shift && (names.includes('Delete') || codes.includes(46))) return true
   const chord = typeof p.modifiers === 'number' && (p.modifiers & 6) !== 0
   const modifierKey = codes.every((code) => code === 17 || code === 91 || code === 92)
   return chord && !modifierKey && !codes.every((code) => chordKeys.has(code as number))

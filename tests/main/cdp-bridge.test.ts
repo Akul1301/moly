@@ -291,6 +291,7 @@ describe('CDP bridge', () => {
         'Input.dispatchKeyEvent',
         { type: 'keyDown', key: 'a', modifiers: 2, windowsVirtualKeyCode: 65 }
       ],
+      ['Input.dispatchKeyEvent', { type: 'keyDown', key: 'Delete', windowsVirtualKeyCode: 46 }],
       [
         'Input.dispatchKeyEvent',
         { type: 'keyDown', key: 'Control', modifiers: 2, windowsVirtualKeyCode: 17 }
@@ -313,6 +314,8 @@ describe('CDP bridge', () => {
     ['Ctrl+C', { key: 'c', windowsVirtualKeyCode: 67, modifiers: 2 }],
     ['Ctrl+Insert', { key: 'Insert', windowsVirtualKeyCode: 45, modifiers: 2 }],
     ['Shift+Insert', { code: 'Insert', modifiers: 8 }],
+    ['Shift+Delete', { key: 'Delete', code: 'Delete', windowsVirtualKeyCode: 46, modifiers: 8 }],
+    ['Ctrl+Shift+Delete', { key: 'Delete', windowsVirtualKeyCode: 46, modifiers: 10 }],
     ['the Paste key', { key: 'Paste', code: 'Paste' }],
     ['an editing command', { key: 'x', commands: ['paste'] }]
   ])('refuses %s, which reaches the clipboard', async (_name, keys) => {
