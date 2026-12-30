@@ -69,18 +69,23 @@ const browserShim = new Set([
 // Editing keys an agent may hold with Ctrl or Cmd: A, Y, Z and the ones that move or delete.
 const chordKeys = new Set([8, 13, 35, 36, 37, 38, 39, 40, 46, 65, 89, 90])
 
+// Shift, Ctrl, Alt and the two Cmd or Windows keys.
+const modifierKeys = new Set([16, 17, 18, 91, 92])
+
 // Keys that paste or copy would let a page read or replace the user's clipboard.
 function reachesClipboard(p: Record<string, unknown>): boolean {
   if (Array.isArray(p.commands) ? p.commands.length > 0 : p.commands !== undefined) return true
   const names = [p.key, p.code]
   if (names.some((name) => name === 'Paste' || name === 'Copy' || name === 'Cut')) return true
   const codes = [p.windowsVirtualKeyCode, p.nativeVirtualKeyCode].filter((code) => code)
+  // Chromium reads modifiers folded into a larger key code: 65536 + 45 is Shift+Insert.
+  if (codes.some((code) => !(Number(code) > 0 && Number(code) <= 255))) return true
   if (names.includes('Insert') || codes.includes(45)) return true
   const shift = typeof p.modifiers === 'number' && (p.modifiers & 8) !== 0
   // Shift+Delete cuts on Windows and Linux.
   if (shift && (names.includes('Delete') || codes.includes(46))) return true
   const chord = typeof p.modifiers === 'number' && (p.modifiers & 6) !== 0
-  const modifierKey = codes.every((code) => code === 17 || code === 91 || code === 92)
+  const modifierKey = codes.every((code) => modifierKeys.has(code as number))
   return chord && !modifierKey && !codes.every((code) => chordKeys.has(code as number))
 }
 

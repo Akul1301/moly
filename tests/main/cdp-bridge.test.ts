@@ -292,6 +292,10 @@ describe('CDP bridge', () => {
         { type: 'keyDown', key: 'a', modifiers: 2, windowsVirtualKeyCode: 65 }
       ],
       ['Input.dispatchKeyEvent', { type: 'keyDown', key: 'Delete', windowsVirtualKeyCode: 46 }],
+      // Shift and Alt pressed while Ctrl or Cmd is already down.
+      ['Input.dispatchKeyEvent', { type: 'keyDown', windowsVirtualKeyCode: 16, modifiers: 10 }],
+      ['Input.dispatchKeyEvent', { type: 'keyDown', windowsVirtualKeyCode: 16, modifiers: 12 }],
+      ['Input.dispatchKeyEvent', { type: 'keyDown', windowsVirtualKeyCode: 18, modifiers: 3 }],
       [
         'Input.dispatchKeyEvent',
         { type: 'keyDown', key: 'Control', modifiers: 2, windowsVirtualKeyCode: 17 }
@@ -316,6 +320,8 @@ describe('CDP bridge', () => {
     ['Shift+Insert', { code: 'Insert', modifiers: 8 }],
     ['Shift+Delete', { key: 'Delete', code: 'Delete', windowsVirtualKeyCode: 46, modifiers: 8 }],
     ['Ctrl+Shift+Delete', { key: 'Delete', windowsVirtualKeyCode: 46, modifiers: 10 }],
+    ['Shift+Insert folded into the key code', { windowsVirtualKeyCode: 65581, modifiers: 0 }],
+    ['the same in the native key code', { nativeVirtualKeyCode: 65581, modifiers: 0 }],
     ['the Paste key', { key: 'Paste', code: 'Paste' }],
     ['an editing command', { key: 'x', commands: ['paste'] }]
   ])('refuses %s, which reaches the clipboard', async (_name, keys) => {
