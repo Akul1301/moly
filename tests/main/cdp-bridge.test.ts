@@ -321,7 +321,8 @@ describe('CDP bridge', () => {
     ['Shift+Delete', { key: 'Delete', code: 'Delete', windowsVirtualKeyCode: 46, modifiers: 8 }],
     ['Ctrl+Shift+Delete', { key: 'Delete', windowsVirtualKeyCode: 46, modifiers: 10 }],
     ['Shift+Insert folded into the key code', { windowsVirtualKeyCode: 65581, modifiers: 0 }],
-    ['the same in the native key code', { nativeVirtualKeyCode: 65581, modifiers: 0 }],
+    ['a native key code', { windowsVirtualKeyCode: 65, nativeVirtualKeyCode: 13, modifiers: 4 }],
+    ['a native key code of zero', { key: 'a', nativeVirtualKeyCode: 0 }],
     ['the Paste key', { key: 'Paste', code: 'Paste' }],
     ['an editing command', { key: 'x', commands: ['paste'] }]
   ])('refuses %s, which reaches the clipboard', async (_name, keys) => {

@@ -77,7 +77,9 @@ function reachesClipboard(p: Record<string, unknown>): boolean {
   if (Array.isArray(p.commands) ? p.commands.length > 0 : p.commands !== undefined) return true
   const names = [p.key, p.code]
   if (names.some((name) => name === 'Paste' || name === 'Copy' || name === 'Cut')) return true
-  const codes = [p.windowsVirtualKeyCode, p.nativeVirtualKeyCode].filter((code) => code)
+  // On macOS a native key code makes the event run Moly's own menu shortcuts.
+  if (p.nativeVirtualKeyCode !== undefined) return true
+  const codes = [p.windowsVirtualKeyCode].filter((code) => code)
   // Chromium reads modifiers folded into a larger key code: 65536 + 45 is Shift+Insert.
   if (codes.some((code) => !(Number(code) > 0 && Number(code) <= 255))) return true
   if (names.includes('Insert') || codes.includes(45)) return true
